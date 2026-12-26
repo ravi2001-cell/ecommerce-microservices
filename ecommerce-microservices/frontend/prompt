@@ -1,0 +1,182 @@
+Here is your complete updated prompt. Save it and paste it into a new ChatGPT conversation when you're ready to launch your new AWS EC2 server.
+
+Writing
+
+Ecommerce Microservices Project – Continue Deployment on a New AWS EC2 Server
+
+We are building an Ecommerce Microservices Application using:
+
+- Python + Flask
+- React (without Vite)
+- MySQL
+- Docker
+- Docker Compose
+- Nginx
+- AWS EC2 (Amazon Linux 2023)
+- GitHub
+
+GitHub Repository
+
+https://github.com/ravi2001-cell/ecommerce-microservices
+
+GitHub username: ravi2001-cell
+
+The complete application code has already been pushed to GitHub.
+
+Project Architecture
+
+We have four application components and three separate databases.
+
+1. Product Service – Flask + MySQL (port 5001)
+2. Order Service – Flask + MySQL (port 5002)
+3. Payment Service – Flask + MySQL (port 5003)
+4. React Frontend – Nginx (external port 3000, internal port 80)
+
+MySQL databases:
+
+- Product DB – external port 3307
+- Order DB – external port 3308
+- Payment DB – external port 3309
+
+Existing Project Structure
+
+ecommerce-microservices/
+
+- docker-compose.yml
+- frontend/
+  - Dockerfile
+  - nginx.conf
+  - package.json
+  - public/
+  - src/
+- product-service/
+  - Dockerfile
+  - app.py
+  - database.py
+  - requirements.txt
+- order-service/
+  - Dockerfile
+  - app.py
+  - database.py
+  - requirements.txt
+- payment-service/
+  - Dockerfile
+  - app.py
+  - database.py
+  - requirements.txt
+
+Previous Deployment Progress
+
+On the old AWS EC2 server:
+
+- Installed Docker Engine.
+- Installed Docker Compose V2.
+- Installed Docker Buildx.
+- Built all four application images.
+- Successfully created and started seven containers.
+- All three MySQL databases became healthy.
+- Created the Product table manually.
+- Inserted three sample products:
+  - Wireless Headphones
+  - Smart Watch
+  - Bluetooth Speaker.
+- Product Service health endpoint worked.
+- Product API successfully returned all three products.
+- React frontend was accessible on port 3000.
+- Successfully pushed the project to GitHub.
+
+Issues Remaining
+
+The frontend displayed:
+
+- 0 Products
+- Unable to load products.
+
+The following request worked: curl http://localhost:5001/health
+
+The following request also worked: curl http://localhost:5001/products
+
+However: curl http://localhost:3000/api/products/
+
+Returned a Flask 404 error.
+
+We updated the Nginx configuration and frontend Dockerfile, but the frontend API integration still needs troubleshooting.
+
+We also need to verify Order Service and Payment Service API routes.
+
+What We Need To Do Now
+
+We are terminating the old EC2 instance and will launch a completely new AWS EC2 instance.
+
+Guide me through the following steps in order:
+
+Phase 1 – AWS EC2 Setup
+
+1. Launch a new Amazon Linux 2023 EC2 instance.
+2. Configure the security group.
+3. Connect using SSH.
+4. Update the server.
+5. Install Git.
+
+Phase 2 – Docker Installation
+
+1. Install Docker Engine.
+2. Start and enable Docker.
+3. Install Docker Compose V2.
+4. Install Docker Buildx.
+5. Verify all installations.
+
+Phase 3 – GitHub Setup
+
+1. Clone the existing GitHub repository.
+2. Navigate into the project directory.
+3. Inspect all project files.
+4. Check Dockerfiles and Docker Compose configuration.
+5. Configure environment variables securely.
+6. Remove hardcoded credentials where necessary.
+
+Phase 4 – Application Deployment
+
+1. Build all application images.
+2. Start all seven containers.
+3. Verify container health.
+4. Verify MySQL connections.
+5. Verify Flask microservices.
+6. Verify Nginx configuration.
+
+Phase 5 – Troubleshooting
+
+1. Fix the React frontend Product API integration.
+2. Verify products appear on the homepage.
+3. Verify cart functionality.
+4. Verify checkout.
+5. Verify order creation.
+6. Verify payment functionality.
+7. Verify order history.
+
+Phase 6 – Final Project Validation
+
+1. Test all microservices.
+2. Test frontend-to-backend communication.
+3. Check Docker logs.
+4. Verify all containers are healthy.
+5. Confirm the application works using the new EC2 public IP.
+
+Important Instructions
+
+- Teach me step by step as a beginner.
+- Give complete file contents whenever a file needs modification.
+- I prefer Vim for editing files.
+- Provide commands that I can directly execute in the AWS terminal.
+- Do not skip steps.
+- Do not assume something works without testing.
+- Troubleshoot actual errors using logs and curl.
+- Do not recreate the application code from scratch.
+- Preserve the existing GitHub repository.
+- Use the existing project architecture.
+- Explain briefly, but focus on practical commands and code.
+- Wait for my terminal output before moving to the next major step.
+
+Start with Phase 1: Launching and preparing the new AWS EC2 instance.
+
+Your project code is already on GitHub, so we can deploy it again without starting development from zero. 🚀
