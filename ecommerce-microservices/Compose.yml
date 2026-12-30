@@ -1,0 +1,135 @@
+
+services:
+
+  mysql-product:
+    image: mysql:8.4
+    container_name: mysql-product
+    environment:
+      MYSQL_ROOT_PASSWORD: root123
+      MYSQL_DATABASE: product_db
+    ports:
+      - "3307:3306"
+    volumes:
+      - product-db-data:/var/lib/mysql
+    networks:
+      - ecommerce-network
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-proot123"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  product-service:
+    image: rkdocker1800/pmp:product-v1
+    container_name: product-service
+    ports:
+      - "5001:5001"
+    environment:
+      DB_HOST: mysql-product
+      DB_USER: root
+      DB_PASSWORD: root123
+      DB_NAME: product_db
+      DB_PORT: 3306
+    depends_on:
+      mysql-product:
+        condition: service_healthy
+    networks:
+      - ecommerce-network
+
+  mysql-order:
+    image: mysql:8.4
+    container_name: mysql-order
+    environment:
+      MYSQL_ROOT_PASSWORD: root123
+      MYSQL_DATABASE: order_db
+    ports:
+      - "3308:3306"
+    volumes:
+      - order-db-data:/var/lib/mysql
+    networks:
+      - ecommerce-network
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-proot123"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  order-service:
+    image: rkdocker1800/pmp:order-v1
+    container_name: order-service
+    ports:
+      - "5002:5002"
+    environment:
+      DB_HOST: mysql-order
+      DB_USER: root
+      DB_PASSWORD: root123
+      DB_NAME: order_db
+      DB_PORT: 3306
+      PRODUCT_SERVICE_URL: http://product-service:5001
+    depends_on:
+      mysql-order:
+        condition: service_healthy
+      product-service:
+        condition: service_started
+    networks:
+      - ecommerce-network
+
+  mysql-payment:
+    image: mysql:8.4
+    container_name: mysql-payment
+    environment:
+      MYSQL_ROOT_PASSWORD: root123
+      MYSQL_DATABASE: payment_db
+    ports:
+      - "3309:3306"
+    volumes:
+      - payment-db-data:/var/lib/mysql
+    networks:
+      - ecommerce-network
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-proot123"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  payment-service:
+    image: rkdocker1800/pmp:payment-v1
+    container_name: payment-service
+    ports:
+      - "5003:5003"
+    environment:
+      DB_HOST: mysql-payment
+      DB_USER: root
+      DB_PASSWORD: root123
+      DB_NAME: payment_db
+      DB_PORT: 3306
+      ORDER_SERVICE_URL: http://order-service:5002
+    depends_on:
+      mysql-payment:
+        condition: service_healthy
+      order-service:
+        condition: service_started
+    networks:
+      - ecommerce-network
+
+  frontend:
+    image: rkdocker1800/pmp:frontend-v1
+    container_name: ecommerce-frontend
+    ports:
+      - "3000:80"
+    depends_on:
+      - product-service
+      - order-service
+      - payment-service
+    networks:
+      - ecommerce-network
+    restart: unless-stopped
+
+volumes:
+  product-db-data:
+  order-db-data:
+  payment-db-data:
+
+networks:
+  ecommerce-network:
+    driver: bridge
