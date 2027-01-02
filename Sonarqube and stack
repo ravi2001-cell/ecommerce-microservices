@@ -1,0 +1,64 @@
+pipeline {
+    agent any
+
+    stages {
+        stage('git') {
+            steps {
+                git branch: 'main', url: 'https://github.com/ravi2001-cell/ecommerce-microservices.git'
+            }
+        }
+        
+     stage('SonarQube Analysis') {
+    steps {
+        script {
+            def scannerHome = tool 'Sonar-pm'
+
+            withSonarQubeEnv('Sonarqube-pm') {
+                sh """
+                    ${scannerHome}/bin/sonar-scanner \
+                    -Dsonar.projectKey=Python-pm \
+                    -Dsonar.projectName=Python-pm \
+                    -Dsonar.sources=.
+                """
+            }
+        }
+    }
+}
+    stage('sonarqube-QG'){
+        steps {
+            waitForQualityGate abortPipeline: true, credentialsId: 'Sonar-Pm'
+        }
+    }
+            
+            stage ('build-image'){
+            steps{
+                sh '''
+                docker build -t rkdocker1800/pmp2:Fe-v1 ecommerce-microservices/frontend 
+                docker build -t rkdocker1800/pmp2:Order-v1 ecommerce-microservices/order-service
+                docker build -t rkdocker1800/pmp2:Payment-v1 ecommerce-microservices/payment-service 
+                docker build -t rkdocker1800/pmp2:Product-v1 ecommerce-microservices/product-service
+             '''
+          }
+        }
+        stage('trivy') {
+            steps{
+                sh '''
+                trivy image rkdocker1800/pmp2:Fe-v1 
+                trivy image rkdocker1800/pmp2:Order-v1
+                trivy image rkdocker1800/pmp2:Payment-v1
+                trivy image rkdocker1800/pmp2:Product-v1
+                '''
+                  }
+              }
+              
+            
+              stage('deploy-stack'){
+                  steps{
+                    //  sh 'docker compose -f ecommerce-microservices/docker-compose2.yml up -d'
+                    sh 'docker stack deploy -c ecommerce-microservices/Compose.yml ecommerce' 
+                    //   sh 'docker compose -f ecommerce-microservices/docker-compose2.yml down'
+                  }
+              }
+          
+         }
+}
